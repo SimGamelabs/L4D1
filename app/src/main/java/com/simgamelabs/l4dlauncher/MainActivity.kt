@@ -34,7 +34,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.documentfile.provider.DocumentFile
-import com.simgamelabs.l4dlauncher.engine.L4DEngineCoordinator\nimport com.simgamelabs.l4dlauncher.engine.RuntimeBundleInstaller\nimport kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.launch\nimport kotlinx.coroutines.withContext
+import com.simgamelabs.l4dlauncher.engine.L4DEngineCoordinator
+import com.simgamelabs.l4dlauncher.engine.RuntimeBundleInstaller
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val Night = Color(0xFF070D16)
 private val Panel = Color(0xFF111D2B)
