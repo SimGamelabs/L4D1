@@ -144,8 +144,17 @@ private fun L4DApp(initialUri: Uri?, onFolderSelected: (Uri) -> Unit, onExit: ()
                 if (uri == null) {
                     picker.launch(null)
                 } else {
-                    val status = L4DEngineCoordinator().inspect(context, uri)
-                    dialog = "${status.title}\n\n${status.details}\n\nThe Winlator/Wine/Box64 runtime is not integrated yet, so the game cannot launch from this build."
+                    val engine = L4DEngineCoordinator()
+                    val status = engine.inspect(context, uri)
+                    dialog = if (status.phase == com.simgamelabs.l4dlauncher.engine.EnginePhase.READY_TO_LAUNCH) {
+                        val result = engine.launch(context, uri)
+                        result.fold(
+                            onSuccess = { "Runtime process started. This confirms only process startup, not successful rendering or playable gameplay." },
+                            onFailure = { "Launch failed safely.\n\n${it.message ?: "Unknown runtime error"}" }
+                        )
+                    } else {
+                        "${status.title}\n\n${status.details}"
+                    }
                 }
             },
             onGraphics = { screen = "graphics" },
