@@ -83,15 +83,31 @@ class RuntimeDirectoryBackend : L4DRuntimeBackend {
             "LD_LIBRARY_PATH" to "${root.absolutePath}/lib:${root.absolutePath}/wine/lib"
         )
 
+        // Persist stdout/stderr to a file instead of leaving a PIPE unread.
+        // An unread process pipe can fill and stall Wine/Box64 during startup.
+        val logDir = File(root, "logs")
+        check(logDir.isDirectory || logDir.mkdirs()) { "Cannot create runtime log directory." }
+        val launchLog = File(logDir, "l4d-launch.log")
         val process = ProcessBuilder(box64, wine, exe.absolutePath)
             .directory(File(nativeGamePath))
             .redirectErrorStream(true)
-            .apply { environment().putAll(env) }
+            .redirectOutput(launchLog)
+            .apply {
+                environment().putAll(env)
+                environment()["WINEDEBUG"] = "-all"
+            }
             .start()
 
-        // Wait only for the process to start. Game lifetime is managed by the OS;
-        // exit code is not treated as proof that rendering or gameplay succeeded.
-        check(process.isAlive) { "Wine process exited immediately." }
+        // Give the process a short window to catch immediate loader/ELF failures.
+        // This still does not prove rendering or gameplay works.
+        val exitedImmediately = runCatching { process.waitFor(400, java.util.concurrent.TimeUnit.MILLISECONDS) }
+            .getOrDefault(false)
+        check(!exitedImmediately || process.exitValue() == 0) {
+            "Wine/Box64 exited during startup (exit ${process.exitValue()}). See ${launchLog.absolutePath}"
+        }
+        check(process.isAlive || process.exitValue() == 0) {
+            "Wine/Box64 exited with code ${process.exitValue()}. See ${launchLog.absolutePath}"
+        }
     }
 
     /**
