@@ -28,8 +28,28 @@ class RuntimeDirectoryBackend : L4DRuntimeBackend {
         val wine = File(root, "wine/bin/wine")
         val prefix = File(root, "prefix")
         return box64.isFile && box64.canExecute() &&
-            wine.isFile && wine.canExecute() && prefix.isDirectory
+            wine.isFile && wine.canExecute() && prefix.isDirectory &&
+            hasElfMachine(box64, 183) && hasElfMachine(wine, 62)
     }
+
+    /** ELF e_machine: AArch64=183 for Box64, x86-64=62 for Wine under Box64. */
+    private fun hasElfMachine(file: File, expectedMachine: Int): Boolean = runCatching {
+        file.inputStream().buffered().use { input ->
+            val header = ByteArray(20)
+            var offset = 0
+            while (offset < header.size) {
+                val count = input.read(header, offset, header.size - offset)
+                if (count < 0) return false
+                offset += count
+            }
+            header[0] == 0x7f.toByte() &&
+                header[1] == 'E'.code.toByte() &&
+                header[2] == 'L'.code.toByte() &&
+                header[3] == 'F'.code.toByte() &&
+                header[4] == 2.toByte() &&
+                ((header[18].toInt() and 0xff) or ((header[19].toInt() and 0xff) shl 8)) == expectedMachine
+        }
+    }.getOrDefault(false)
 
     override fun launch(context: Context, gameFolder: Uri): Result<Unit> = runCatching {
         check(isReady(context)) {
