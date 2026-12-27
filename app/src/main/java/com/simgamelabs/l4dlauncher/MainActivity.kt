@@ -126,7 +126,7 @@ private fun LauncherScreen(initialUri: Uri?, onFolderSelected: (Uri) -> Unit) {
                         if (uri == null) {
                             message = "Select your existing Left 4 Dead game folder first."
                         } else {
-                            val status = L4DEngineCoordinator().inspect(LocalContext.current, uri)
+                            val status = L4DEngineCoordinator().inspect(context, uri)
                             message = "${status.title}\\n\\n${status.details}"
                         }
                     },
