@@ -34,7 +34,7 @@ interface L4DRuntimeBackend {
 }
 
 class L4DEngineCoordinator(
-    private val backend: L4DRuntimeBackend? = null
+    private val backend: L4DRuntimeBackend? = RuntimeDirectoryBackend()
 ) {
     fun inspect(context: Context, gameFolder: Uri): EngineStatus {
         if (!HostDiagnostics.isArm64Host()) {
