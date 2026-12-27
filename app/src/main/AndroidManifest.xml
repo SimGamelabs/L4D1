@@ -2,6 +2,7 @@
     <application
         android:allowBackup="false"
         android:label="SimGameLabs L4D"
+        android:icon="@drawable/simgamelabs_l4d_logo"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">
