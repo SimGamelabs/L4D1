@@ -173,6 +173,7 @@ private fun L4DApp(initialUri: Uri?, onFolderSelected: (Uri) -> Unit, onExit: ()
             onGraphics = { screen = "graphics" },
             onControls = { screen = "controls" },
             onChangeFolder = { picker.launch(null) },
+            onInstallRuntime = { runtimePicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) },
             onExit = onExit
         )
     }
@@ -217,7 +218,7 @@ private fun IntroScreen(onContinue: () -> Unit) {
 @Composable
 private fun MainMenu(
     folderName: String, hasFolder: Boolean, onStart: () -> Unit, onGraphics: () -> Unit,
-    onControls: () -> Unit, onChangeFolder: () -> Unit, onExit: () -> Unit
+    onControls: () -> Unit, onChangeFolder: () -> Unit, onInstallRuntime: () -> Unit, onExit: () -> Unit
 ) {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF080D14), Color(0xFF172A38), Night)))) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 18.dp)) {
@@ -247,6 +248,7 @@ private fun MainMenu(
             MenuButton("START GAME", "Inspect installation and launch", Icons.Default.PlayArrow, true, onStart)
             MenuButton("GRAPHICS", "Performance and visual options", Icons.Default.GraphicEq, false, onGraphics)
             MenuButton("CUSTOMIZE CONTROLS", "Touch layout and button size preset", Icons.Default.Tune, false, onControls)
+            MenuButton("INSTALL RUNTIME BUNDLE", "Import a licensed Box64 + Wine ZIP", Icons.Default.Settings, false, onInstallRuntime)
             Spacer(Modifier.height(18.dp))
             Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
