@@ -55,7 +55,8 @@ class L4DEngineCoordinator(
             )
         }
 
-        if (backend == null || !runCatching { backend.isReady(context) }.getOrDefault(false)) {
+        val activeBackend = backend
+        if (activeBackend == null || !runCatching { activeBackend.isReady(context) }.getOrDefault(false)) {
             return EngineStatus(
                 EnginePhase.RUNTIME_MISSING,
                 "Compatibility engine not installed",
