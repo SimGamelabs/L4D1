@@ -34,7 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.documentfile.provider.DocumentFile
-import com.simgamelabs.l4dlauncher.engine.L4DEngineCoordinator
+import com.simgamelabs.l4dlauncher.engine.L4DEngineCoordinator\nimport com.simgamelabs.l4dlauncher.engine.RuntimeBundleInstaller\nimport kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.launch\nimport kotlinx.coroutines.withContext
 
 private val Night = Color(0xFF070D16)
 private val Panel = Color(0xFF111D2B)
@@ -87,6 +87,19 @@ private fun L4DApp(initialUri: Uri?, onFolderSelected: (Uri) -> Unit, onExit: ()
     var touchLayout by remember { mutableStateOf("Classic") }
     var leftHanded by remember { mutableStateOf(false) }
     var folderName by remember { mutableStateOf(initialUri?.let { DocumentFile.fromTreeUri(context, it)?.name } ?: "No game folder selected") }
+    val scope = rememberCoroutineScope()
+    val runtimePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                dialog = "Importing runtime bundle…"
+                val result = withContext(Dispatchers.IO) { RuntimeBundleInstaller.install(context, uri) }
+                dialog = result.fold(
+                    onSuccess = { it },
+                    onFailure = { "Runtime import failed.\\n\\n${it.message ?: "Unknown error"}" }
+                )
+            }
+        }
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             gameUri = uri
@@ -252,7 +265,7 @@ private fun MainMenu(
                 Text("EXIT", color = Muted, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             }
             Spacer(Modifier.height(20.dp))
-            Text("WINLATOR RUNTIME · INTEGRATION IN PROGRESS", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text("RUNTIME BUNDLE REQUIRED · NOT INCLUDED", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
     }
 }
