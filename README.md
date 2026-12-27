@@ -25,3 +25,22 @@ Open the repository in Android Studio with JDK 17 and Android SDK platform 35 in
 Winlator upstream: https://github.com/brunodev85/winlator (repository declares LGPL-2.1). Any code or binaries reused from upstream must preserve applicable license notices and source-distribution obligations. Runtime components and their individual licenses must be audited before redistribution.
 
 Do not describe the game as playable until the runtime has been integrated and tested.
+
+
+## Runtime bundle import
+
+The launcher now has an **Install Runtime Bundle** menu item. It imports a ZIP selected by the user into app-private storage, rejects ZIP path traversal, limits extraction to 6 GiB / 100,000 entries, and validates the required layout before activation.
+
+The ZIP must have these paths at its root:
+
+```text
+bin/box64
+wine/bin/wine
+wine/lib/...
+prefix/...
+lib/...
+```
+
+The bundle must be built for Android arm64 and include every required shared library and a correctly prepared Wine prefix. The app does not download or redistribute third-party runtime binaries automatically. Import success only confirms file layout; it does not verify ELF ABI/dependencies, graphics-driver compatibility, audio, or successful game execution.
+
+Before redistributing a bundle, audit the license of every component and comply with source/notices obligations. The upstream Winlator repository is LGPL-2.1: https://github.com/brunodev85/winlator
