@@ -25,6 +25,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalContext
+import com.simgamelabs.l4dlauncher.engine.L4DEngineCoordinator
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -120,8 +122,13 @@ private fun LauncherScreen(initialUri: Uri?, onFolderSelected: (Uri) -> Unit) {
                 }
                 Button(
                     onClick = {
-                        message = if (selectedUri == null) "Select your existing Left 4 Dead game folder first."
-                        else "Launcher UI is ready, but the Wine/Box64 game runtime is not integrated yet. The game has not been launched."
+                        val uri = selectedUri
+                        if (uri == null) {
+                            message = "Select your existing Left 4 Dead game folder first."
+                        } else {
+                            val status = L4DEngineCoordinator().inspect(LocalContext.current, uri)
+                            message = "${status.title}\\n\\n${status.details}"
+                        }
                     },
                     enabled = selectedUri != null,
                     modifier = Modifier.fillMaxWidth().height(54.dp),
